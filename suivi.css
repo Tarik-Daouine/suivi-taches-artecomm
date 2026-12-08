@@ -1,0 +1,20 @@
+/* Compléments propres au suivi des tâches (la base vient du site de recette Mecatherm) */
+.toolbar{flex-wrap:wrap}
+.tb-sp{flex:1}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pre{white-space:pre-wrap}
+.d-acts{display:flex;gap:12px;margin-left:auto;margin-right:6px}
+.tag.haute{background:var(--bad-soft);color:var(--bad)}
+.tag.basse{background:var(--sunk);color:var(--muted)}
+.tag.becloud{background:var(--accent-soft);color:var(--accent)}
+.tag.artecomm{background:var(--v2-soft);color:var(--v2)}
+.tag.probleme{background:var(--bad-soft);color:var(--bad)}
+.tag.valide{background:var(--ok-soft);color:var(--ok)}
+.tag.commentaire{background:var(--accent-soft);color:var(--accent)}
+.tag.archive{background:var(--sunk);color:var(--muted)}
+.tag.bc{background:var(--ink);color:var(--paper)}
+.card.arch{opacity:.6}
+dialog .fld input,dialog .fld select{font:inherit;border:1px solid var(--line2);border-radius:7px;padding:8px 10px;background:var(--paper);color:var(--ink)}
+#tDlg{width:min(620px,94vw)}
+#tForm{display:flex;flex-direction:column;gap:12px}
+@media (max-width:640px){.frow{grid-template-columns:1fr}}

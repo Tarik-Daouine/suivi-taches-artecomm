@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi des tâches · Artecomm</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="suivi.css?v=1">
+<script src="config.js?v=1"></script>
+<script src="demo-data.js" onerror="this.remove()"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="app.js?v=1" defer></script>
+</head>
+<body>
+
+<!-- Connexion -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="clientForm" novalidate>
+    <div class="brand"><span class="logo">BC</span><span>Be-Cloud</span></div>
+    <h1>Suivi des tâches Artecomm</h1>
+    <p class="muted">L'espace partagé entre Artecomm et Be-Cloud pour suivre chaque évolution du CRM : ce qui est fait, ce qui reste à faire, ce qui est à tester. Indiquez votre nom et votre e-mail pour entrer, sans mot de passe.</p>
+    <label class="fld">Prénom et nom<input id="cName" maxlength="80" autocomplete="name" required></label>
+    <label class="fld">Adresse e-mail<input type="email" id="cEmail" autocomplete="email" required></label>
+    <div class="err" id="cErr" role="alert"></div>
+    <button class="btn" type="submit" id="cBtn">Entrer</button>
+    <button class="linkbtn" type="button" id="toAdmin" style="align-self:center;margin-top:2px">Vous êtes Be-Cloud ? Se connecter</button>
+  </form>
+  <form class="gate-card" id="adminForm" hidden novalidate>
+    <div class="brand"><span class="logo">BC</span><span>Be-Cloud</span></div>
+    <h1>Connexion Be-Cloud</h1>
+    <p class="muted">Recevez un lien de connexion par e-mail, sans mot de passe. Réservé à l'équipe Be-Cloud.</p>
+    <label class="fld">Votre e-mail Be-Cloud<input type="email" id="aEmail" autocomplete="email" required></label>
+    <div class="err" id="aErr" role="alert"></div>
+    <div class="muted" id="aMsg" hidden style="color:var(--ok)"></div>
+    <button class="btn" type="submit" id="aBtn">Recevoir le lien</button>
+    <button class="linkbtn" type="button" id="toClient" style="align-self:center;margin-top:2px">Retour</button>
+  </form>
+</div>
+
+<!-- Application -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="proj">
+      <span class="logo">BC</span>
+      <div class="proj-t"><div class="eyebrow">Artecomm · CRM Dynamics 365</div><div class="proj-n">Suivi des tâches</div></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Vues">
+      <a href="#tableau" role="tab" data-v="board">Tableau</a>
+      <a href="#liste" role="tab" data-v="list">Liste</a>
+      <a href="#activite" role="tab" data-v="journal">Activité</a>
+    </nav>
+    <div class="me">
+      <span class="live" id="live" title="Mises à jour en direct">En direct</span>
+      <button class="help-btn" id="helpBtn" type="button" title="Revoir le tutoriel" aria-label="Revoir le tutoriel">?</button>
+      <button class="av-btn" id="meBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="av" id="meAv"></span></button>
+      <div class="menu" id="meMenu" role="menu" hidden>
+        <div class="menu-h"><b id="meName"></b><span id="meMail"></span><span id="meRole"></span></div>
+        <button type="button" role="menuitem" id="mTour">Revoir le tutoriel</button>
+        <button type="button" role="menuitem" id="mOut">Se déconnecter</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="progress" id="progress" aria-label="Avancement"></div>
+
+  <div class="toolbar" id="toolbar">
+    <input type="search" id="q" placeholder="Rechercher une tâche, un mot…" aria-label="Rechercher">
+    <select id="fTheme" aria-label="Filtrer par thème"><option value="">Tous les thèmes</option></select>
+    <select id="fResp" aria-label="Filtrer par responsable">
+      <option value="">Tous les responsables</option><option value="becloud">Be-Cloud</option><option value="artecomm">Artecomm</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="fArch"> Afficher les archivées</label>
+    <span class="tb-sp"></span>
+    <button class="btn sec" type="button" id="xlsBtn">Exporter vers Excel</button>
+    <button class="btn" type="button" id="newBtn">+ Nouvelle tâche</button>
+  </div>
+
+  <details class="legendbox" id="legendBox">
+    <summary>Comment ça marche</summary>
+    <div class="legendbody">
+      <p>Chaque <b>carte</b> est une tâche : une évolution ou une correction du CRM. Les <b>colonnes</b> suivent son avancement : <b>À faire</b> → <b>En cours</b> (Be-Cloud y travaille) → <b>À tester</b> (à vous de vérifier) → <b>Validé</b>. Si le test ne convient pas, passez-la en <b>Problème</b> en expliquant ce qui ne va pas.</p>
+      <p>Ouvrez une carte pour lire le détail, commenter, joindre une capture ou changer son statut. Vous pouvez aussi glisser une carte d'une colonne à l'autre, et créer vous-même une tâche avec « Nouvelle tâche ».</p>
+    </div>
+  </details>
+
+  <main>
+    <section class="view" id="v-board" aria-label="Tableau"><div class="board" id="board"></div></section>
+    <section class="view" id="v-list" aria-label="Liste" hidden><div id="list"></div></section>
+    <section class="view" id="v-journal" aria-label="Activité" hidden>
+      <div class="j-head"><h2>Activité</h2></div>
+      <div class="stats" id="jStats"></div>
+      <div class="chips" id="jFilters" role="group" aria-label="Filtrer l'activité"></div>
+      <div class="feed" id="jList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Panneau d'une tâche -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-labelledby="dTitle" hidden>
+  <div class="d-top">
+    <label class="pill-sel"><span class="dot" id="dDot"></span><select id="dCol" aria-label="Statut de la tâche"></select></label>
+    <span class="d-acts"><button class="linkbtn" type="button" id="dEdit">✎ Modifier</button><button class="linkbtn" type="button" id="dArch"></button></span>
+    <button class="icon-btn" type="button" id="dClose" aria-label="Fermer">✕</button>
+  </div>
+  <div class="d-scroll" id="dScroll">
+    <div class="d-code" id="dCode"></div>
+    <h2 id="dTitle"></h2>
+    <dl class="d-meta">
+      <dt>Thème</dt><dd id="dTheme"></dd>
+      <dt>Origine</dt><dd id="dOrig"></dd>
+      <dt>Priorité</dt><dd id="dPrio"></dd>
+      <dt>Qui agit</dt><dd id="dResp"></dd>
+      <dt>Créée par</dt><dd id="dBy"></dd>
+    </dl>
+    <h3>Description</h3><p id="dDesc" class="pre"></p>
+    <h3>Activité</h3>
+    <div class="timeline" id="dFeed"></div>
+  </div>
+  <form class="composer" id="dForm" novalidate>
+    <div class="seg" id="dKind">
+      <label><input type="radio" name="dk" value="commentaire" checked><span>Commentaire</span></label>
+      <label><input type="radio" name="dk" value="question"><span>Question</span></label>
+      <label><input type="radio" name="dk" value="probleme"><span>Problème</span></label>
+      <label><input type="radio" name="dk" value="valide"><span>Testé, validé</span></label>
+    </div>
+    <textarea id="dCom" maxlength="4000" placeholder="Votre commentaire : ce que vous avez testé, ce qui était attendu, ce qui s'est passé…" aria-label="Commentaire"></textarea>
+    <div class="c-row">
+      <label class="file"><input type="file" id="dCap" accept="image/*"><span id="dCapL">📎 Joindre une capture</span></label>
+      <button class="btn" type="submit" id="dOk">Publier</button>
+    </div>
+    <div class="err" id="dErr" role="alert"></div>
+  </form>
+</aside>
+
+<!-- Création / modification d'une tâche -->
+<dialog id="tDlg" aria-labelledby="tTitle"><form id="tForm" novalidate>
+  <h3 id="tTitle">Nouvelle tâche</h3>
+  <label class="fld">Titre<input id="tTitre" maxlength="200" required></label>
+  <label class="fld">Description<textarea id="tDesc" maxlength="4000" placeholder="Ce qu'il faut faire, où, pour qui, exemple de cas…"></textarea></label>
+  <div class="frow">
+    <label class="fld">Thème<input id="tTheme" maxlength="60" list="themes"></label>
+    <label class="fld">Origine<input id="tOrig" maxlength="80" placeholder="ex. MDC du 17/12, demande d'Élodie"></label>
+  </div>
+  <datalist id="themes"></datalist>
+  <div class="frow">
+    <label class="fld">Priorité<select id="tPrio"><option value="haute">Haute</option><option value="normale" selected>Normale</option><option value="basse">Basse</option></select></label>
+    <label class="fld">Qui agit<select id="tResp"><option value="becloud">Be-Cloud</option><option value="artecomm">Artecomm</option></select></label>
+  </div>
+  <div class="err" id="tErr" role="alert"></div>
+  <div class="acts"><button class="btn sec" type="button" id="tCancel">Annuler</button><button class="btn" type="submit" id="tOk">Enregistrer</button></div>
+</form></dialog>
+
+<!-- Tutoriel interactif -->
+<div class="tour" id="tour" hidden>
+  <div class="tour-dim" id="tourDim" hidden></div>
+  <div class="tour-spot" id="tourSpot" hidden></div>
+  <div class="tour-tip" id="tourTip" role="dialog" aria-labelledby="tourTitle" aria-live="polite">
+    <button class="tour-skip" id="tourSkip" type="button">Quitter le tuto</button>
+    <div class="tour-step" id="tourCount"></div>
+    <h2 id="tourTitle"></h2>
+    <p id="tourText"></p>
+    <div class="tour-hint" id="tourHint" hidden>👉 À vous de jouer</div>
+    <div class="tour-foot">
+      <div class="tour-dots" id="tourDots"></div>
+      <div class="tour-nav">
+        <button class="btn sec sm" id="tourPrev" type="button">Précédent</button>
+        <button class="btn sm" id="tourNext" type="button">Suivant</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
