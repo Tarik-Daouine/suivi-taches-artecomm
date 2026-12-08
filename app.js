@@ -74,7 +74,8 @@ const canEdit = t => admin || (me && t.user_id === me.id);
 
 /* ---------- accès aux données ---------- */
 function supabaseApi() {
-  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+  const SCHEMA = CFG.schema || "public", BUCKET = CFG.bucket || "captures";
+  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { db: { schema: SCHEMA }, auth: { persistSession: true, autoRefreshToken: true, storageKey: "suivi-" + SCHEMA } });
   const urls = new Map();
   const all = async tbl => {
     const out = []; const step = 1000;
@@ -101,18 +102,18 @@ function supabaseApi() {
     async upload(file) {
       const safe = file.name.normalize("NFD").replace(/[^\w.-]+/g, "_").slice(-60);
       const path = me.id + "/" + Date.now().toString(36) + "-" + safe;
-      const { error } = await sb.storage.from("captures").upload(path, file, { contentType: file.type, upsert: false });
+      const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
       if (error) throw error; return path;
     },
     async url(path) {
       if (urls.has(path)) return urls.get(path);
-      const { data, error } = await sb.storage.from("captures").createSignedUrl(path, 3600);
+      const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
       if (error) return null; urls.set(path, data.signedUrl); return data.signedUrl;
     },
     subscribe(onT, onE, onState) {
-      sb.channel("suivi")
-        .on("postgres_changes", { event: "*", schema: "public", table: "taches" }, p => onT(p.eventType, p.new, p.old))
-        .on("postgres_changes", { event: "*", schema: "public", table: "entries" }, p => onE(p.eventType, p.new, p.old))
+      sb.channel("suivi-" + SCHEMA)
+        .on("postgres_changes", { event: "*", schema: SCHEMA, table: "taches" }, p => onT(p.eventType, p.new, p.old))
+        .on("postgres_changes", { event: "*", schema: SCHEMA, table: "entries" }, p => onE(p.eventType, p.new, p.old))
         .subscribe(s => onState(s === "SUBSCRIBED"));
     }
   };

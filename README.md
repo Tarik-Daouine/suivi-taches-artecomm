@@ -2,7 +2,7 @@
 
 Espace partagé pour suivre les demandes d'Artecomm sur son CRM : tableau (À faire, En cours · Be-Cloud, À tester · Artecomm, Problème, Validé, Reporté), liste et fil d'activité.
 
-- Site statique publié avec GitHub Pages ; données dans **Supabase** (tables `taches` et `entries`, temps réel).
+- Site statique publié avec GitHub Pages ; données dans le projet **Supabase partagé entre clients**, schéma `artecomm` (tables `taches` et `entries`, temps réel) et bucket `artecomm-captures`.
 - Accès **sans mot de passe** : les personnes d'Artecomm ouvrent le lien et saisissent leur nom et leur e-mail (session anonyme). Be-Cloud se connecte par **lien magique**.
 - Tout le monde peut créer une tâche, commenter (commentaire, question, problème, « testé, validé »), joindre une capture et changer le statut. Seuls l'auteur d'une tâche et Be-Cloud peuvent la modifier ou l'archiver ; rien n'est supprimé depuis le site, sauf ses propres commentaires.
 - **Le dépôt est public** : aucune donnée client ici. Les tâches sont saisies dans la base (script d'amorçage conservé hors de ce dépôt).
@@ -18,12 +18,12 @@ Espace partagé pour suivre les demandes d'Artecomm sur son CRM : tableau (À fa
 
 ## Mise en service (une fois)
 
-1. Créer un projet Supabase (offre gratuite), région Europe.
-2. **SQL Editor** : exécuter `supabase/schema.sql`.
+1. Projet Supabase partagé « clients » (org client).
+2. **SQL Editor** : exécuter `supabase/schema.sql`, puis **Integrations > Data API > Exposed schemas** : ajouter `artecomm`.
 3. **Authentication > Sign In / Providers** : activer « Allow anonymous sign-ins », garder Email activé.
-4. **Authentication > URL Configuration** : Site URL = l'adresse GitHub Pages du site.
+4. **Authentication > URL Configuration** : ajouter l'adresse du site (avec `**`) aux Redirect URLs.
 5. **Authentication > Users > Add user > Send invitation** vers l'adresse Be-Cloud, puis en SQL :
-   `insert into public.admins (email) values ('adresse@be-cloud.fr');`
+   `insert into artecomm.admins (email) values ('adresse@be-cloud.fr');`
 6. Exécuter le script d'amorçage des tâches (hors dépôt).
 7. **Project Settings > API** : copier l'URL et la clé `anon` / publishable dans `config.js`, puis pousser.
 
